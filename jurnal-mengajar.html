@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jurnal Mengajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F3EFE3;
+    --paper: #FBF9F2;
+    --ink: #2B2A26;
+    --ink-soft: #5B584F;
+    --board: #33473E;
+    --board-dark: #263731;
+    --chalk: #ECE7D8;
+    --accent: #C08A3E;
+    --accent-dark: #9C6D2A;
+    --line: #C9C0A6;
+    --danger: #A6483A;
+    --danger-soft: #EFDCD5;
+    --shadow: 0 1px 2px rgba(43,42,38,0.06), 0 4px 14px rgba(43,42,38,0.08);
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection{ background: var(--accent); color: white; }
+
+  /* ---------- Header (papan tulis) ---------- */
+  .board{
+    background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.03) 0, transparent 40%),
+                radial-gradient(circle at 80% 60%, rgba(255,255,255,0.025) 0, transparent 45%),
+                linear-gradient(180deg, var(--board) 0%, var(--board-dark) 100%);
+    color: var(--chalk);
+    padding: 36px 24px 46px;
+    position: relative;
+  }
+  .board-inner{
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #B9C9BE;
+    margin: 0 0 8px;
+  }
+  .board h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(28px, 4.5vw, 42px);
+    margin: 0 0 6px;
+    letter-spacing: 0.2px;
+  }
+  .board p.sub{
+    margin: 0 0 22px;
+    color: #CBD6CE;
+    font-size: 15px;
+    max-width: 520px;
+  }
+  .stats{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stat{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 16px;
+    min-width: 108px;
+  }
+  .stat .num{
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--chalk);
+    line-height: 1;
+  }
+  .stat .label{
+    font-size: 11px;
+    color: #A9BAAE;
+    margin-top: 4px;
+    letter-spacing: 0.03em;
+  }
+  .wave{
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 18px;
+    display: block;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 30px 24px 80px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 800px){
+    .wrap{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Card umum ---------- */
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+  }
+  .card h2{
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .card .hint{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin: 0 0 18px;
+  }
+
+  /* ---------- Form ---------- */
+  .field{ margin-bottom: 14px; }
+  .field label{
+    display:block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+  }
+  .row2{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  input, select, textarea{
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(192,138,62,0.15);
+  }
+  textarea{ resize: vertical; min-height: 58px; font-family: 'Inter', sans-serif; }
+  .btn{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    cursor: pointer;
+    transition: transform .1s, opacity .15s;
+  }
+  .btn:active{ transform: scale(0.98); }
+  .btn-primary{
+    background: var(--accent-dark);
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:hover{ background: #86611f; }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover{ background: #f1eee2; }
+  .form-actions{ display:flex; gap: 8px; margin-top: 4px; }
+  .form-actions .btn-primary{ flex: 1; }
+
+  /* ---------- Filter bar ---------- */
+  .filters{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .filters input, .filters select{
+    width: auto;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  /* ---------- Entri (buku catatan bergaris) ---------- */
+  .day-group{ margin-bottom: 22px; }
+  .day-heading{
+    display:flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .day-heading .d-name{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .day-heading .d-date{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .entry{
+    position: relative;
+    background:
+      repeating-linear-gradient(var(--paper), var(--paper) 27px, #EDE8D9 28px);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 16px 14px 18px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .entry-top{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .entry-title{
+    font-weight: 700;
+    font-size: 14.5px;
+  }
+  .entry-meta{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .entry-actions{ display:flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn{
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-soft);
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+  .icon-btn:hover{ background: #ece7d9; color: var(--ink); }
+  .icon-btn.danger:hover{ background: var(--danger-soft); color: var(--danger); }
+  .entry-body p{
+    margin: 4px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .entry-body b{ color: var(--ink-soft); font-weight: 600; }
+  .tag{
+    display:inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: #EFE8D4;
+    color: var(--accent-dark);
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-right: 6px;
+  }
+
+  .empty{
+    text-align:center;
+    padding: 50px 20px;
+    color: var(--ink-soft);
+  }
+  .empty .big{
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .toast{
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--board-dark);
+    color: var(--chalk);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 50;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show{
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .reset-link{
+    display:block;
+    text-align:center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 16px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .loading{
+    text-align:center;
+    padding: 60px 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+  <div class="board-inner">
+    <p class="eyebrow">Buku Catatan Guru</p>
+    <h1>Jurnal Mengajar</h1>
+    <p class="sub">Catat materi, kegiatan, dan kendala setiap kali selesai mengajar &mdash; tersimpan otomatis di perangkat ini.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1000 18" preserveAspectRatio="none">
+    <path d="M0,10 C150,20 350,0 500,10 C650,20 850,0 1000,10 L1000,18 L0,18 Z" fill="#F3EFE3"></path>
+  </svg>
+</div>
+
+<div class="wrap">
+  <!-- FORM -->
+  <div class="card" id="form-card">
+    <h2 id="form-title">Tambah Entri Baru</h2>
+    <p class="hint">Isi setelah selesai mengajar, sebelum lupa detailnya.</p>
+    <form id="entry-form">
+      <div class="row2">
+        <div class="field">
+          <label for="f-tanggal">Tanggal</label>
+          <input type="date" id="f-tanggal" required>
+        </div>
+        <div class="field">
+          <label for="f-jam">Jam ke</label>
+          <input type="text" id="f-jam" placeholder="mis. 3-4">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-kelas">Kelas</label>
+          <input type="text" id="f-kelas" placeholder="mis. VIII-A" required>
+        </div>
+        <div class="field">
+          <label for="f-mapel">Mata Pelajaran</label>
+          <input type="text" id="f-mapel" placeholder="mis. IPA" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-materi">Materi / Topik</label>
+        <input type="text" id="f-materi" placeholder="mis. Sistem Pencernaan" required>
+      </div>
+      <div class="field">
+        <label for="f-kegiatan">Kegiatan Pembelajaran</label>
+        <textarea id="f-kegiatan" placeholder="Ringkasan kegiatan di kelas..."></textarea>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-hadir">Siswa Hadir</label>
+          <input type="number" id="f-hadir" min="0" placeholder="28">
+        </div>
+        <div class="field">
+          <label for="f-total">Total Siswa</label>
+          <input type="number" id="f-total" min="0" placeholder="30">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-catatan">Catatan / Kendala</label>
+        <textarea id="f-catatan" placeholder="Kendala, siswa yang perlu perhatian, dsb."></textarea>
+      </div>
+      <div class="field">
+        <label for="f-tindak">Tindak Lanjut</label>
+        <input type="text" id="f-tindak" placeholder="mis. Ulangan minggu depan">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submit-btn">Simpan Entri</button>
+        <button type="button" class="btn btn-ghost" id="cancel-btn" style="display:none;">Batal</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- LIST -->
+  <div>
+    <div class="card" style="margin-bottom:18px;">
+      <h2>Riwayat Mengajar</h2>
+      <p class="hint">Cari atau saring entri jurnal kamu.</p>
+      <div class="filters">
+        <input type="text" id="search" placeholder="Cari materi, kelas, mapel...">
+        <select id="filter-kelas"><option value="">Semua Kelas</option></select>
+        <select id="filter-mapel"><option value="">Semua Mapel</option></select>
+      </div>
+    </div>
+    <div id="list-container">
+      <div class="loading">Memuat jurnal...</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'jurnal-entries';
+let entries = [];
+let editingId = null;
+
+const els = {
+  tanggal: document.getElementById('f-tanggal'),
+  jam: document.getElementById('f-jam'),
+  kelas: document.getElementById('f-kelas'),
+  mapel: document.getElementById('f-mapel'),
+  materi: document.getElementById('f-materi'),
+  kegiatan: document.getElementById('f-kegiatan'),
+  hadir: document.getElementById('f-hadir'),
+  total: document.getElementById('f-total'),
+  catatan: document.getElementById('f-catatan'),
+  tindak: document.getElementById('f-tindak'),
+  form: document.getElementById('entry-form'),
+  formTitle: document.getElementById('form-title'),
+  submitBtn: document.getElementById('submit-btn'),
+  cancelBtn: document.getElementById('cancel-btn'),
+  listContainer: document.getElementById('list-container'),
+  stats: document.getElementById('stats'),
+  search: document.getElementById('search'),
+  filterKelas: document.getElementById('filter-kelas'),
+  filterMapel: document.getElementById('filter-mapel'),
+  toast: document.getElementById('toast'),
+};
+
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function fmtTanggal(iso){
+  const d = new Date(iso + 'T00:00:00');
+  return { hari: HARI[d.getDay()], tgl: `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}` };
+}
+
+function showToast(msg){
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2200);
+}
+
+async function loadEntries(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    entries = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    entries = [];
+  }
+  render();
+}
+
+async function saveEntries(){
+  try{
+    const res = await window.storage.set(STORAGE_KEY, JSON.stringify(entries), false);
+    if(!res){ showToast('Gagal menyimpan. Coba lagi.'); }
+  }catch(e){
+    showToast('Gagal menyimpan. Coba lagi.');
+  }
+}
+
+function resetForm(){
+  els.form.reset();
+  els.tanggal.value = new Date().toISOString().slice(0,10);
+  editingId = null;
+  els.formTitle.textContent = 'Tambah Entri Baru';
+  els.submitBtn.textContent = 'Simpan Entri';
+  els.cancelBtn.style.display = 'none';
+}
+
+els.form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    id: editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2,7)),
+    tanggal: els.tanggal.value,
+    jam: els.jam.value.trim(),
+    kelas: els.kelas.value.trim(),
+    mapel: els.mapel.value.trim(),
+    materi: els.materi.value.trim(),
+    kegiatan: els.kegiatan.value.trim(),
+    hadir: els.hadir.value,
+    total: els.total.value,
+    catatan: els.catatan.value.trim(),
+    tindak: els.tindak.value.trim(),
+  };
+  if(editingId){
+    const idx = entries.findIndex(x => x.id === editingId);
+    if(idx > -1) entries[idx] = data;
+    showToast('Entri diperbarui');
+  } else {
+    entries.push(data);
+    showToast('Entri disimpan');
+  }
+  await saveEntries();
+  resetForm();
+  render();
+});
+
+els.cancelBtn.addEventListener('click', resetForm);
+
+function startEdit(id){
+  const e = entries.find(x => x.id === id);
+  if(!e) return;
+  editingId = id;
+  els.tanggal.value = e.tanggal;
+  els.jam.value = e.jam;
+  els.kelas.value = e.kelas;
+  els.mapel.value = e.mapel;
+  els.materi.value = e.materi;
+  els.kegiatan.value = e.kegiatan;
+  els.hadir.value = e.hadir;
+  els.total.value = e.total;
+  els.catatan.value = e.catatan;
+  els.tindak.value = e.tindak;
+  els.formTitle.textContent = 'Ubah Entri';
+  els.submitBtn.textContent = 'Perbarui Entri';
+  els.cancelBtn.style.display = 'inline-block';
+  document.getElementById('form-card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+async function deleteEntry(id){
+  if(!confirm('Hapus entri ini dari jurnal?')) return;
+  entries = entries.filter(x => x.id !== id);
+  await saveEntries();
+  if(editingId === id) resetForm();
+  render();
+  showToast('Entri dihapus');
+}
+
+function uniqueVals(field){
+  return [...new Set(entries.map(e => e[field]).filter(Boolean))].sort();
+}
+
+function populateFilters(){
+  const curKelas = els.filterKelas.value;
+  const curMapel = els.filterMapel.value;
+  els.filterKelas.innerHTML = '<option value="">Semua Kelas</option>' +
+    uniqueVals('kelas').map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+  els.filterMapel.innerHTML = '<option value="">Semua Mapel</option>' +
+    uniqueVals('mapel').map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+  els.filterKelas.value = curKelas;
+  els.filterMapel.value = curMapel;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderStats(){
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay());
+  startOfWeek.setHours(0,0,0,0);
+
+  const total = entries.length;
+  const kelasCount = uniqueVals('kelas').length;
+  const mingguIni = entries.filter(e => new Date(e.tanggal + 'T00:00:00') >= startOfWeek).length;
+  const bulanIni = entries.filter(e => {
+    const d = new Date(e.tanggal + 'T00:00:00');
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+
+  els.stats.innerHTML = `
+    <div class="stat"><div class="num">${total}</div><div class="label">Total Entri</div></div>
+    <div class="stat"><div class="num">${mingguIni}</div><div class="label">Minggu Ini</div></div>
+    <div class="stat"><div class="num">${bulanIni}</div><div class="label">Bulan Ini</div></div>
+    <div class="stat"><div class="num">${kelasCount}</div><div class="label">Kelas Diajar</div></div>
+  `;
+}
+
+function getFiltered(){
+  const q = els.search.value.trim().toLowerCase();
+  const fk = els.filterKelas.value;
+  const fm = els.filterMapel.value;
+  return entries.filter(e => {
+    if(fk && e.kelas !== fk) return false;
+    if(fm && e.mapel !== fm) return false;
+    if(q){
+      const hay = `${e.materi} ${e.kelas} ${e.mapel} ${e.kegiatan} ${e.catatan}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b) => b.tanggal.localeCompare(a.tanggal) || (b.id > a.id ? 1 : -1));
+}
+
+function render(){
+  renderStats();
+  populateFilters();
+  const filtered = getFiltered();
+
+  if(entries.length === 0){
+    els.listContainer.innerHTML = `
+      <div class="card empty">
+        <div class="big">Jurnal masih kosong</div>
+        <div>Isi formulir di samping untuk mencatat entri mengajar pertamamu.</div>
+      </div>`;
+    return;
+  }
+
+  if(filtered.length === 0){
+    els.listContainer.innerHTML = `
+      <div class="card empty">
+        <div class="big">Tidak ditemukan</div>
+        <div>Coba ubah kata kunci atau saringan yang digunakan.</div>
+      </div>`;
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(e => {
+    if(!groups[e.tanggal]) groups[e.tanggal] = [];
+    groups[e.tanggal].push(e);
+  });
+
+  let html = '';
+  Object.keys(groups).sort().reverse().forEach(tgl => {
+    const { hari, tgl: tglFmt } = fmtTanggal(tgl);
+    html += `<div class="day-group">
+      <div class="day-heading">
+        <span class="d-name">${hari}</span>
+        <span class="d-date">${tglFmt}</span>
+      </div>`;
+    groups[tgl].forEach(e => {
+      const kehadiran = (e.hadir || e.total) ? `<span class="tag">Hadir ${escapeHtml(e.hadir||'-')}/${escapeHtml(e.total||'-')}</span>` : '';
+      html += `
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <div class="entry-title">${escapeHtml(e.materi || 'Tanpa judul')}</div>
+              <div class="entry-meta">${escapeHtml(e.kelas)} &middot; ${escapeHtml(e.mapel)}${e.jam ? ' &middot; Jam ke-' + escapeHtml(e.jam) : ''}</div>
+            </div>
+            <div class="entry-actions">
+              <button class="icon-btn" onclick="startEdit('${e.id}')">Ubah</button>
+              <button class="icon-btn danger" onclick="deleteEntry('${e.id}')">Hapus</button>
+            </div>
+          </div>
+          <div class="entry-body">
+            ${kehadiran}
+            ${e.kegiatan ? `<p><b>Kegiatan:</b> ${escapeHtml(e.kegiatan)}</p>` : ''}
+            ${e.catatan ? `<p><b>Catatan:</b> ${escapeHtml(e.catatan)}</p>` : ''}
+            ${e.tindak ? `<p><b>Tindak lanjut:</b> ${escapeHtml(e.tindak)}</p>` : ''}
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+
+  els.listContainer.innerHTML = html;
+}
+
+els.search.addEventListener('input', render);
+els.filterKelas.addEventListener('change', render);
+els.filterMapel.addEventListener('change', render);
+
+resetForm();
+loadEntries();
+</script>
+</body>
+</html>
